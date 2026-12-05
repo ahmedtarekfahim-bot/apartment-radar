@@ -231,8 +231,10 @@ def src_tiktok():
 
 # ------------------------------------------------------------------ واتساب
 def wa(path, payload=None):
-    gid, tok = os.environ.get("GREEN_ID"), os.environ.get("GREEN_TOKEN")
-    host = os.environ.get("GREEN_HOST", "https://api.green-api.com")
+    gid, tok = os.environ.get("GREEN_ID", "").strip(), os.environ.get("GREEN_TOKEN", "").strip()
+    host = (os.environ.get("GREEN_HOST") or "").strip().rstrip("/") or "https://api.green-api.com"
+    if not host.startswith("http"): host = "https://" + host
+    host = re.sub(r"/waInstance.*$", "", host)
     return json.loads(get(f"{host}/waInstance{gid}/{path}/{tok}", data=payload))
 
 
