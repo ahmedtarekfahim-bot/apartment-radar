@@ -2,7 +2,7 @@
   "whatsapp_group": "Work",
   "max_price": 300,
   "max_km": 6.5,
-  "social_every_minutes": 5,
+  "social_every_minutes": 15,
   "facebook_search_actor": "scraply~facebook-posts-search-scraper",
   "facebook_searches": [
     "شقة للايجار الفروانية",
