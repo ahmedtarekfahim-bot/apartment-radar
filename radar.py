@@ -234,7 +234,9 @@ _WA_HOST = []
 
 
 def wa(path, payload=None):
-    gid, tok = os.environ.get("GREEN_ID", "").strip(), os.environ.get("GREEN_TOKEN", "").strip()
+    gid = re.sub(r"\D", "", os.environ.get("GREEN_ID", ""))
+    tok = re.sub(r"[^A-Za-z0-9]", "", os.environ.get("GREEN_TOKEN", "").split(":")[-1])
+    print(f"Green ID: {len(gid)} رقم، يبدأ بـ {gid[:2]}.. | التوكن: {len(tok)} حرف")
     raw = (os.environ.get("GREEN_HOST") or "").strip().rstrip("/")
     hosts = []
     if raw:
@@ -247,7 +249,8 @@ def wa(path, payload=None):
             r = json.loads(get(f"{host}/waInstance{gid}/{path}/{tok}", data=payload))
             if not _WA_HOST: _WA_HOST.append(host)
             return r
-        except urllib.error.HTTPError:
+        except urllib.error.HTTPError as e:
+            print(f"Green API رد بـ {e.code}: {e.read().decode('utf-8','replace')[:200]}")
             raise
         except Exception as e:
             last = e; print("Green API host مش شغال، بجرّب اللي بعده")
