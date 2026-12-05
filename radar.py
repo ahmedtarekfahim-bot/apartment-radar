@@ -6,7 +6,7 @@
          + فيسبوك جروبات وتيك توك عن طريق Apify (لو APIFY_TOKEN موجود)
 الإرسال: Green API (واتساب) لو GREEN_ID و GREEN_TOKEN موجودين، وإلا بيطبع بس.
 """
-import json, math, os, re, sys, time, urllib.request, urllib.parse, html as htmlmod
+import json, math, os, re, sys, time, urllib.request, urllib.error, urllib.parse, html as htmlmod
 from datetime import datetime, timezone, timedelta
 
 sys.stdout.reconfigure(encoding="utf-8")
@@ -230,12 +230,28 @@ def src_tiktok():
 
 
 # ------------------------------------------------------------------ واتساب
+_WA_HOST = []
+
+
 def wa(path, payload=None):
     gid, tok = os.environ.get("GREEN_ID", "").strip(), os.environ.get("GREEN_TOKEN", "").strip()
-    host = (os.environ.get("GREEN_HOST") or "").strip().rstrip("/") or "https://api.green-api.com"
-    if not host.startswith("http"): host = "https://" + host
-    host = re.sub(r"/waInstance.*$", "", host)
-    return json.loads(get(f"{host}/waInstance{gid}/{path}/{tok}", data=payload))
+    raw = (os.environ.get("GREEN_HOST") or "").strip().rstrip("/")
+    hosts = []
+    if raw:
+        h = raw if raw.startswith("http") else "https://" + raw
+        hosts.append(re.sub(r"/waInstance.*$", "", h))
+    hosts += [f"https://{gid[:4]}.api.greenapi.com", "https://api.green-api.com"]
+    last = None
+    for host in (_WA_HOST or hosts):
+        try:
+            r = json.loads(get(f"{host}/waInstance{gid}/{path}/{tok}", data=payload))
+            if not _WA_HOST: _WA_HOST.append(host)
+            return r
+        except urllib.error.HTTPError:
+            raise
+        except Exception as e:
+            last = e; print("Green API host مش شغال، بجرّب اللي بعده")
+    raise last
 
 
 def wa_group(state):
