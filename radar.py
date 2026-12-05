@@ -235,9 +235,11 @@ _WA_HOST = []
 
 def wa(path, payload=None):
     gid = re.sub(r"\D", "", os.environ.get("GREEN_ID", ""))
+    if len(gid) < 8: gid = CFG.get("green_id", "")
     tok = re.sub(r"[^A-Za-z0-9]", "", os.environ.get("GREEN_TOKEN", "").split(":")[-1])
     print(f"Green ID: {len(gid)} رقم، يبدأ بـ {gid[:2]}.. | التوكن: {len(tok)} حرف")
     raw = (os.environ.get("GREEN_HOST") or "").strip().rstrip("/")
+    if "." not in raw: raw = CFG.get("green_host", "")
     hosts = []
     if raw:
         h = raw if raw.startswith("http") else "https://" + raw
@@ -280,7 +282,7 @@ def fmt(ad, a):
 
 
 def send(msgs, state):
-    if not (os.environ.get("GREEN_ID") and os.environ.get("GREEN_TOKEN")):
+    if not os.environ.get("GREEN_TOKEN"):
         for m in msgs: print("---- (مش متبعت، واتساب مش متوصّل)\n" + m)
         return
     chat = wa_group(state)
@@ -324,7 +326,7 @@ def main():
         msgs = [fmt(ad, a) for ad, a in hits[:10]]
     if msgs: send(msgs, state)
 
-    if not (os.environ.get("GREEN_ID") and os.environ.get("GREEN_TOKEN")):
+    if not os.environ.get("GREEN_TOKEN"):
         print("تجربة بس: واتساب مش متوصّل، فمش هحفظ اللي اتشاف")
         return
     state["seen"] = list(seen)[-6000:]
