@@ -303,6 +303,9 @@ def main():
         msgs = [fmt(ad, a) for ad, a in hits[:10]]
     if msgs: send(msgs, state)
 
+    if not (os.environ.get("GREEN_ID") and os.environ.get("GREEN_TOKEN")):
+        print("تجربة بس: واتساب مش متوصّل، فمش هحفظ اللي اتشاف")
+        return
     state["seen"] = list(seen)[-6000:]
     state["last_run"] = datetime.now(KW).isoformat(timespec="seconds")
     state["last_errors"] = errors
