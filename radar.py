@@ -178,9 +178,16 @@ def src_mourjan():
 
 
 def apify(actor, payload):
-    tok = os.environ.get("APIFY_TOKEN")
-    u = f"https://api.apify.com/v2/acts/{actor}/run-sync-get-dataset-items?token={tok}&timeout=240"
-    return json.loads(get(u, data=payload, timeout=300))
+    tok = os.environ.get("APIFY_TOKEN", "").strip()
+    u = f"https://api.apify.com/v2/acts/{actor}/run-sync-get-dataset-items?token={tok}&timeout=180"
+    try:
+        items = json.loads(get(u, data=payload, timeout=200))
+    except urllib.error.HTTPError as e:
+        print(f"Apify {actor} رد بـ {e.code}: {e.read().decode('utf-8','replace')[:300]}")
+        raise
+    items = items if isinstance(items, list) else []
+    print(f"Apify {actor}: {len(items)} نتيجة" + (f" | الحقول: {sorted(items[0].keys())[:25]}" if items else ""))
+    return items
 
 
 def _first(x, *keys):
