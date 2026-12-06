@@ -202,10 +202,10 @@ def src_facebook():
     """بوستات فيسبوك العامة: بحث بالكلمات (جروبات وصفحات حتى لو مش عضو فيها) + جروبات محددة."""
     if not os.environ.get("APIFY_TOKEN"): return []
     items = []
-    q = CFG.get("facebook_searches", [])
-    if q:
-        items += apify(CFG.get("facebook_search_actor", "scraply~facebook-posts-search-scraper"),
-                       {"searchQueries": q, "maxPosts": 10, "postTimeRange": "24h", "timeRange": "24h", "recentPosts": True})
+    for q in CFG.get("facebook_searches", []):
+        items += apify(CFG.get("facebook_actor", "scraper_one~facebook-posts-search"),
+                       {"query": q, "searchType": "latest", "resultsCount": CFG.get("facebook_results_per_search", 8),
+                        "maxResults": CFG.get("facebook_results_per_search", 8), "maxItems": CFG.get("facebook_results_per_search", 8)})
     groups = [g for g in CFG.get("facebook_groups", []) if g.startswith("http")]
     if groups:
         items += apify("apify~facebook-groups-scraper", {"startUrls": [{"url": g} for g in groups],
@@ -225,7 +225,7 @@ def src_tiktok():
     q = CFG.get("tiktok_searches", [])
     if not q or not os.environ.get("APIFY_TOKEN"): return []
     items = apify("clockworks~tiktok-scraper", {"searchQueries": q, "resultsPerPage": CFG.get("tiktok_per_search", 10),
-                                                "searchSection": "/video", "shouldDownloadVideos": False, "shouldDownloadCovers": False})
+                                                "searchSection": "/video", "videoSearchSorting": "LATEST", "shouldDownloadVideos": False, "shouldDownloadCovers": False})
     out = []
     for x in items:
         url = x.get("webVideoUrl")
@@ -304,10 +304,11 @@ def main():
     seen = set(state.get("seen", []))
     first = not seen
     now = time.time()
-    social_every = CFG.get("social_every_minutes", 30) * 60
     sources = [src_4sale, src_boshamlan, src_mourjan]
-    if now - state.get("social_at", 0) >= social_every - 60:
-        sources += [src_facebook, src_tiktok]; state["social_at"] = now
+    for fn, key in ((src_facebook, "facebook"), (src_tiktok, "tiktok")):
+        every = CFG.get(f"{key}_every_minutes", 360) * 60
+        if os.environ.get("APIFY_TOKEN") and now - state.get(f"{key}_at", 0) >= every - 60:
+            sources.append(fn); state[f"{key}_at"] = now
 
     ads, errors = [], []
     for s in sources:

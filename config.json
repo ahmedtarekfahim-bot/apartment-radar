@@ -2,24 +2,19 @@
   "whatsapp_group": "Work",
   "max_price": 300,
   "max_km": 6.5,
-  "social_every_minutes": 15,
-  "facebook_search_actor": "scraply~facebook-posts-search-scraper",
   "facebook_searches": [
-    "شقة للايجار الفروانية",
-    "شقة للإيجار الفروانية غرفتين",
-    "شقه للايجار خيطان",
-    "شقة للايجار جليب الشيوخ",
-    "شقة للايجار الرحاب",
-    "apartment for rent farwaniya"
+    "شقة للايجار الفروانية"
   ],
   "facebook_groups": [],
   "facebook_posts_per_group": 15,
   "tiktok_searches": [
-    "شقة للايجار الفروانية",
-    "شقق للايجار الكويت الفروانية",
-    "شقة للايجار خيطان"
+    "شقة للايجار الفروانية"
   ],
-  "tiktok_per_search": 10,
+  "tiktok_per_search": 5,
   "green_id": "710722824783",
-  "green_host": "https://7107.api.greenapi.com"
+  "green_host": "https://7107.api.greenapi.com",
+  "facebook_every_minutes": 360,
+  "facebook_actor": "scraper_one~facebook-posts-search",
+  "facebook_results_per_search": 8,
+  "tiktok_every_minutes": 720
 }
