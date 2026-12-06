@@ -13,7 +13,7 @@
   "tiktok_per_search": 5,
   "green_id": "710722824783",
   "green_host": "https://7107.api.greenapi.com",
-  "facebook_every_minutes": 360,
+  "facebook_every_minutes": 480,
   "facebook_actor": "scraper_one~facebook-posts-search",
   "facebook_results_per_search": 8,
   "tiktok_every_minutes": 720
