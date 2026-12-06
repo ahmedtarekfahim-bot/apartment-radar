@@ -33,6 +33,7 @@ jobs:
           end=$(( $(date +%s) + 330*60 ))
           while [ $(date +%s) -lt $end ]; do
             start=$(date +%s)
+            git pull -q --rebase -X theirs || git rebase --abort || true
             timeout 420 python radar.py || echo "run failed, will retry next round"
             if [ -f state/seen.json ]; then
               git add state/seen.json
